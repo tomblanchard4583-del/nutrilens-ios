@@ -18,10 +18,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-ipa:
     name: Fabriquer NutriLens.ipa
-    runs-on: macos-latest
+    runs-on: macos-15
 
     steps:
       - name: Récupérer le projet
