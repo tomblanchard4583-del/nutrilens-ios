@@ -1,0 +1,174 @@
+name: Build NutriLens iOS (.ipa)
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "source.json"
+      - "README.md"
+      - "GUIDE.md"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Numéro de version (ex: 1.0.0)"
+        required: false
+        default: "1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    name: Fabriquer NutriLens.ipa
+    runs-on: macos-latest
+
+    steps:
+      - name: Récupérer le projet
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Installer XcodeGen
+        run: brew install xcodegen
+
+      - name: Préparer la version et générer le projet Xcode
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          VERSION="${INPUT_VERSION:-1.0.0}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "BUILD_NUMBER=$RUN_NUMBER" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=v${VERSION}-build.${RUN_NUMBER}" >> "$GITHUB_ENV"
+
+          python3 - <<'PY'
+          import os, re
+          version = os.environ["VERSION"]
+          build_num = os.environ["BUILD_NUMBER"]
+          with open("project.yml", "r", encoding="utf-8") as f:
+              text = f.read()
+          text = re.sub(r'MARKETING_VERSION:\s*"[^"]*"', f'MARKETING_VERSION: "{version}"', text)
+          text = re.sub(r'CURRENT_PROJECT_VERSION:\s*"[^"]*"', f'CURRENT_PROJECT_VERSION: "{build_num}"', text)
+          with open("project.yml", "w", encoding="utf-8") as f:
+              f.write(text)
+          PY
+
+          xcodegen generate
+
+      - name: Compiler l'app iOS (non signée)
+        run: |
+          xcodebuild clean archive \
+            -project NutriLens.xcodeproj \
+            -scheme NutriLens \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath build/NutriLens.xcarchive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=NO
+
+      - name: Empaqueter en NutriLens.ipa
+        run: |
+          APP_PATH="build/NutriLens.xcarchive/Products/Applications/NutriLens.app"
+          test -d "$APP_PATH"
+          rm -rf build/Payload build/NutriLens.ipa
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/
+          (cd build && zip -r -q NutriLens.ipa Payload)
+          ls -lh build/NutriLens.ipa
+
+      - name: Publier la Release GitHub
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$RELEASE_TAG" build/NutriLens.ipa \
+            --title "NutriLens $VERSION (build $BUILD_NUMBER)" \
+            --notes "Application iOS NutriLens prête à installer via SideStore."
+
+      - name: Mettre à jour source.json (catalogue SideStore)
+        env:
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, datetime
+
+          repo = os.environ["REPO"]
+          version = os.environ["VERSION"]
+          build_num = os.environ["BUILD_NUMBER"]
+          tag = os.environ["RELEASE_TAG"]
+          ipa_size = os.path.getsize("build/NutriLens.ipa")
+          now_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+          download_url = f"https://github.com/{repo}/releases/download/{tag}/NutriLens.ipa"
+          icon_url = f"https://raw.githubusercontent.com/{repo}/main/assets/icon.png"
+
+          existing_versions = []
+          if os.path.exists("source.json"):
+              try:
+                  with open("source.json", "r", encoding="utf-8") as f:
+                      old = json.load(f)
+                  existing_versions = old.get("apps", [{}])[0].get("versions", [])
+              except Exception:
+                  existing_versions = []
+
+          new_entry = {
+              "version": version,
+              "buildVersion": build_num,
+              "date": now_iso,
+              "localizedDescription": f"Version {version} (build {build_num}) — App native NutriLens avec mise à jour automatique du contenu.",
+              "downloadURL": download_url,
+              "size": ipa_size,
+              "minOSVersion": "16.0"
+          }
+
+          versions = [new_entry] + [
+              v for v in existing_versions
+              if not (v.get("version") == version and v.get("buildVersion") == build_num)
+          ]
+          versions = versions[:10]
+
+          source = {
+              "name": "NutriLens",
+              "subtitle": "Source privée pour l'app NutriLens",
+              "description": "Catalogue automatique SideStore / AltStore pour installer et mettre à jour NutriLens sur iPhone.",
+              "iconURL": icon_url,
+              "tintColor": "#1f4e3d",
+              "apps": [
+                  {
+                      "name": "NutriLens",
+                      "bundleIdentifier": "com.nutrilens.app",
+                      "developerName": "NutriLens",
+                      "subtitle": "Scanner nutritionnel & coach IA",
+                      "localizedDescription": "Scanner nutritionnel 4 niveaux, double score santé transparent, journal quotidien et coach IA — 100 % gratuit et local.",
+                      "iconURL": icon_url,
+                      "tintColor": "#1f4e3d",
+                      "category": "lifestyle",
+                      "versions": versions,
+                      "appPermissions": {
+                          "entitlements": [],
+                          "privacy": {
+                              "NSCameraUsageDescription": "Scanner les codes-barres, étiquettes et assiettes.",
+                              "NSPhotoLibraryUsageDescription": "Analyser une photo de produit ou d'assiette."
+                          }
+                      }
+                  }
+              ],
+              "news": []
+          }
+
+          with open("source.json", "w", encoding="utf-8") as f:
+              json.dump(source, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+          PY
+
+      - name: Sauvegarder source.json sur GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update SideStore source.json ($RELEASE_TAG) [skip ci]"
+            git push
+          fi

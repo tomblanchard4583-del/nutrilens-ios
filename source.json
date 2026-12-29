@@ -1,0 +1,8 @@
+{
+  "name": "NutriLens",
+  "subtitle": "Source privée pour l'app NutriLens",
+  "description": "Catalogue automatique SideStore / AltStore pour installer et mettre à jour NutriLens sur iPhone.",
+  "tintColor": "#1f4e3d",
+  "apps": [],
+  "news": []
+}
