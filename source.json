@@ -16,6 +16,15 @@
       "category": "lifestyle",
       "versions": [
         {
+          "version": "1.1.0",
+          "buildVersion": "4",
+          "date": "2026-12-31T13:23:14Z",
+          "localizedDescription": "Version 1.1.0 (build 4) — App native NutriLens avec mise à jour automatique du contenu.",
+          "downloadURL": "https://github.com/tomblanchard4583-del/nutrilens-ios/releases/download/v1.1.0-build.4/NutriLens.ipa",
+          "size": 245940,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "1.0.0",
           "buildVersion": "3",
           "date": "2026-12-31T10:14:50Z",
