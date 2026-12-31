@@ -108,6 +108,27 @@ struct NutriLensWebView: UIViewRepresentable {
                 } catch (e) {}
             }
         };
+        (function() {
+            var lockViewport = function() {
+                var meta = document.querySelector('meta[name="viewport"]');
+                var content = "width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover";
+                if (meta) {
+                    if (meta.getAttribute("content") !== content) {
+                        meta.setAttribute("content", content);
+                    }
+                } else if (document.head) {
+                    meta = document.createElement("meta");
+                    meta.name = "viewport";
+                    meta.content = content;
+                    document.head.appendChild(meta);
+                }
+            };
+            lockViewport();
+            document.addEventListener("DOMContentLoaded", lockViewport);
+            document.addEventListener("gesturestart", function(e) { e.preventDefault(); }, { passive: false });
+            document.addEventListener("gesturechange", function(e) { e.preventDefault(); }, { passive: false });
+            document.addEventListener("gestureend", function(e) { e.preventDefault(); }, { passive: false });
+        })();
         """
         let userScript = WKUserScript(
             source: bridgeScript,
@@ -131,6 +152,11 @@ struct NutriLensWebView: UIViewRepresentable {
         webView.scrollView.backgroundColor = launchBg
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.scrollView.bounces = false
+        webView.scrollView.bouncesZoom = false
+        webView.scrollView.minimumZoomScale = 1.0
+        webView.scrollView.maximumZoomScale = 1.0
+        webView.scrollView.pinchGestureRecognizer?.isEnabled = false
+        webView.scrollView.delegate = context.coordinator
 
         state.webView = webView
         webView.load(URLRequest(url: AppConfig.appURL))
@@ -143,9 +169,10 @@ struct NutriLensWebView: UIViewRepresentable {
         uiView.configuration.userContentController.removeScriptMessageHandler(forName: AppConfig.bridgeName)
         uiView.navigationDelegate = nil
         uiView.uiDelegate = nil
+        uiView.scrollView.delegate = nil
     }
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate, UIScrollViewDelegate {
         private let state: WebViewState
         private var activeDownloadURL: URL?
 
@@ -157,6 +184,16 @@ struct NutriLensWebView: UIViewRepresentable {
 
         init(state: WebViewState) {
             self.state = state
+        }
+
+        // MARK: - Scroll View (Disable Zoom)
+
+        func viewForZooming(in scrollView: UIScrollView) -> UIView? {
+            return nil
+        }
+
+        func scrollViewWillBeginZooming(_ scrollView: UIScrollView, with view: UIView?) {
+            scrollView.pinchGestureRecognizer?.isEnabled = false
         }
 
         // MARK: - Navigation & Downloads
