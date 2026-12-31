@@ -2,7 +2,37 @@
   "name": "NutriLens",
   "subtitle": "Source privée pour l'app NutriLens",
   "description": "Catalogue automatique SideStore / AltStore pour installer et mettre à jour NutriLens sur iPhone.",
+  "iconURL": "https://raw.githubusercontent.com/tomblanchard4583-del/nutrilens-ios/main/assets/icon.png",
   "tintColor": "#1f4e3d",
-  "apps": [],
+  "apps": [
+    {
+      "name": "NutriLens",
+      "bundleIdentifier": "com.nutrilens.app",
+      "developerName": "NutriLens",
+      "subtitle": "Scanner nutritionnel & coach IA",
+      "localizedDescription": "Scanner nutritionnel 4 niveaux, double score santé transparent, journal quotidien et coach IA — 100 % gratuit et local.",
+      "iconURL": "https://raw.githubusercontent.com/tomblanchard4583-del/nutrilens-ios/main/assets/icon.png",
+      "tintColor": "#1f4e3d",
+      "category": "lifestyle",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "buildVersion": "3",
+          "date": "2026-12-31T10:14:50Z",
+          "localizedDescription": "Version 1.0.0 (build 3) — App native NutriLens avec mise à jour automatique du contenu.",
+          "downloadURL": "https://github.com/tomblanchard4583-del/nutrilens-ios/releases/download/v1.0.0-build.3/NutriLens.ipa",
+          "size": 237888,
+          "minOSVersion": "16.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "Scanner les codes-barres, étiquettes et assiettes.",
+          "NSPhotoLibraryUsageDescription": "Analyser une photo de produit ou d'assiette."
+        }
+      }
+    }
+  ],
   "news": []
 }
