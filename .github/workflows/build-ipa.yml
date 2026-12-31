@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Numéro de version (ex: 1.0.0)"
+        description: "Numéro de version (optionnel, par défaut MARKETING_VERSION de project.yml)"
         required: false
-        default: "1.0.0"
+        default: ""
 
 permissions:
   contents: write
@@ -41,7 +41,8 @@ jobs:
           INPUT_VERSION: ${{ github.event.inputs.version }}
           RUN_NUMBER: ${{ github.run_number }}
         run: |
-          export VERSION="${INPUT_VERSION:-1.0.0}"
+          PROJECT_VERSION=$(python3 -c 'import re; m = re.search(r"MARKETING_VERSION:\s*\"([^\"]+)\"", open("project.yml", encoding="utf-8").read()); print(m.group(1) if m else "1.0.0")')
+          export VERSION="${INPUT_VERSION:-$PROJECT_VERSION}"
           export BUILD_NUMBER="$RUN_NUMBER"
           export RELEASE_TAG="v${VERSION}-build.${RUN_NUMBER}"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"

@@ -11,15 +11,22 @@ struct ContentView: View {
             NutriLensWebView(state: webState)
                 .ignoresSafeArea()
 
+            // Smooth opaque splash overlay that fades cleanly once the app hydrates
             if !webState.hasLoadedFirstPage && webState.errorMessage == nil {
-                VStack(spacing: 16) {
-                    ProgressView()
-                        .tint(Color("AccentColor"))
-                        .scaleEffect(1.2)
-                    Text("NutriLens")
-                        .font(.system(.headline, design: .serif))
-                        .foregroundStyle(.secondary)
+                ZStack {
+                    Color("LaunchBackground")
+                        .ignoresSafeArea()
+
+                    VStack(spacing: 16) {
+                        ProgressView()
+                            .tint(Color("AccentColor"))
+                            .scaleEffect(1.15)
+                        Text("NutriLens")
+                            .font(.system(.headline, design: .serif))
+                            .foregroundStyle(.secondary)
+                    }
                 }
+                .zIndex(1)
                 .transition(.opacity)
             }
 
@@ -54,8 +61,10 @@ struct ContentView: View {
                 .padding()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color("LaunchBackground").ignoresSafeArea())
+                .transition(.opacity)
             }
         }
-        .animation(.easeOut(duration: 0.25), value: webState.hasLoadedFirstPage)
+        .animation(.easeOut(duration: 0.3), value: webState.hasLoadedFirstPage)
+        .preferredColorScheme(webState.preferredColorScheme)
     }
 }
