@@ -3,7 +3,7 @@
   "subtitle": "Source privée pour l'app NutriLens",
   "description": "Catalogue automatique SideStore / AltStore pour installer et mettre à jour NutriLens sur iPhone.",
   "iconURL": "https://raw.githubusercontent.com/tomblanchard4583-del/nutrilens-ios/main/assets/icon.png",
-  "tintColor": "#1f4e3d",
+  "tintColor": "#F2542D",
   "apps": [
     {
       "name": "NutriLens",
@@ -12,9 +12,18 @@
       "subtitle": "Scanner nutritionnel & coach IA",
       "localizedDescription": "Scanner nutritionnel 4 niveaux, double score santé transparent, journal quotidien et coach IA — 100 % gratuit et local.",
       "iconURL": "https://raw.githubusercontent.com/tomblanchard4583-del/nutrilens-ios/main/assets/icon.png",
-      "tintColor": "#1f4e3d",
+      "tintColor": "#F2542D",
       "category": "lifestyle",
       "versions": [
+        {
+          "version": "2.0.0",
+          "buildVersion": "6",
+          "date": "2027-01-01T10:26:40Z",
+          "localizedDescription": "Version 2.0.0 (build 6) — App native NutriLens avec mise à jour automatique du contenu.",
+          "downloadURL": "https://github.com/tomblanchard4583-del/nutrilens-ios/releases/download/v2.0.0-build.6/NutriLens.ipa",
+          "size": 190341,
+          "minOSVersion": "16.0"
+        },
         {
           "version": "1.1.0",
           "buildVersion": "4",
