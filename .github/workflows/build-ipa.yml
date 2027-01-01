@@ -141,7 +141,7 @@ jobs:
               "subtitle": "Source privée pour l'app NutriLens",
               "description": "Catalogue automatique SideStore / AltStore pour installer et mettre à jour NutriLens sur iPhone.",
               "iconURL": icon_url,
-              "tintColor": "#1f4e3d",
+              "tintColor": "#F2542D",
               "apps": [
                   {
                       "name": "NutriLens",
@@ -150,7 +150,7 @@ jobs:
                       "subtitle": "Scanner nutritionnel & coach IA",
                       "localizedDescription": "Scanner nutritionnel 4 niveaux, double score santé transparent, journal quotidien et coach IA — 100 % gratuit et local.",
                       "iconURL": icon_url,
-                      "tintColor": "#1f4e3d",
+                      "tintColor": "#F2542D",
                       "category": "lifestyle",
                       "versions": versions,
                       "appPermissions": {

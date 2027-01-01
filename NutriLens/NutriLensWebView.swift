@@ -6,8 +6,8 @@ enum AppConfig {
     static let appURL = URL(string: "https://nutrilens-umber.vercel.app")!
     static let allowedHost = "nutrilens-umber.vercel.app"
     static let bridgeName = "nutrilens"
-    static let lightBgColor = UIColor(red: 246.0 / 255.0, green: 244.0 / 255.0, blue: 239.0 / 255.0, alpha: 1.0)
-    static let darkBgColor = UIColor(red: 16.0 / 255.0, green: 18.0 / 255.0, blue: 16.0 / 255.0, alpha: 1.0)
+    static let lightBgColor = UIColor(red: 248.0 / 255.0, green: 246.0 / 255.0, blue: 240.0 / 255.0, alpha: 1.0)
+    static let darkBgColor = UIColor(red: 12.0 / 255.0, green: 12.0 / 255.0, blue: 15.0 / 255.0, alpha: 1.0)
 }
 
 final class WebViewState: ObservableObject {
